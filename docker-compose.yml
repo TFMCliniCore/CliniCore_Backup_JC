@@ -1,0 +1,42 @@
+services:
+  # Base de Datos
+  db-veterinaria:
+    image: postgres:16-alpine
+    container_name: db-veterinaria
+    restart: always
+    environment:
+      POSTGRES_USER: admin_vet
+      POSTGRES_PASSWORD: secret_password
+      POSTGRES_DB: veterinaria_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  # API NestJS 
+  api-backup:
+    build:
+      context: .
+      args:
+        PORT: ${PORT}
+    container_name: api-backup
+    restart: on-failure
+    depends_on:
+      db-veterinaria:             # El nombre del servicio
+        condition: service_healthy # La condición va aquí adentro
+    environment:
+      PORT: ${PORT}
+      DB_HOST: db-veterinaria
+      DB_PORT: 5432
+      DB_USER: admin_vet
+      DB_PASSWORD: secret_password
+      DB_NAME: veterinaria_db
+    ports:
+      - "${PORT}:${PORT}"
+
+volumes:
+  postgres_data:

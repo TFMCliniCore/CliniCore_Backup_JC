@@ -1,0 +1,11 @@
+# Dependencias
+node_modules/
+dist/
+
+# Variables de entorno 
+.env
+
+# Archivos temporales de backup
+src/*.sql
+src/*.zip
+*.log
